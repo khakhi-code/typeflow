@@ -20,7 +20,7 @@ export default function TouchTypingGuide() {
   useSEO({
     title: 'Complete Touch Typing Guide for Beginners | TYPEFLOW',
     description: 'Master touch typing from scratch: home row positioning, finger-to-key mapping, posture, spacebar usage, and a beginner practice schedule.',
-    canonical: 'https://typeflow.app/touch-typing-guide',
+    canonical: 'https://typeflow-speedtest.vercel.app/touch-typing-guide',
   })
 
   return (

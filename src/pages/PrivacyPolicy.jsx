@@ -4,7 +4,7 @@ export default function PrivacyPolicy() {
   useSEO({
     title: 'Privacy Policy — TYPEFLOW',
     description: 'Privacy Policy for TYPEFLOW detailing guest local storage, optional account data in Supabase, YouTube embeds, and user rights.',
-    canonical: 'https://typeflow.app/privacy-policy',
+    canonical: 'https://typeflow-speedtest.vercel.app/privacy-policy',
   })
 
   return (

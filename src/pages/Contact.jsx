@@ -7,7 +7,7 @@ export default function Contact() {
   useSEO({
     title: 'Contact Us — TYPEFLOW',
     description: 'Contact the TYPEFLOW team with questions, feedback, or support requests.',
-    canonical: 'https://typeflow.app/contact',
+    canonical: 'https://typeflow-speedtest.vercel.app/contact',
   })
 
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', company: '' })

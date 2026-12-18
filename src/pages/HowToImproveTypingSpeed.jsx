@@ -25,7 +25,7 @@ export default function HowToImproveTypingSpeed() {
   useSEO({
     title: 'How to Improve Typing Speed — Practical Guide | TYPEFLOW',
     description: 'Learn how to type faster and more accurately with touch typing, proper finger placement, daily practice habits, and mistake-reduction strategies.',
-    canonical: 'https://typeflow.app/how-to-improve-typing-speed',
+    canonical: 'https://typeflow-speedtest.vercel.app/how-to-improve-typing-speed',
   })
 
   return (

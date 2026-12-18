@@ -6,7 +6,7 @@ export default function About() {
   useSEO({
     title: 'About Us — TYPEFLOW',
     description: 'Learn what TYPEFLOW is, why it was built, and how our free typing platform helps learners practice speed, accuracy, and touch typing.',
-    canonical: 'https://typeflow.app/about',
+    canonical: 'https://typeflow-speedtest.vercel.app/about',
   })
 
   return (

@@ -2,10 +2,12 @@ User-agent: *
 Allow: /
 Disallow: /profile
 Disallow: /settings
+Disallow: /statistics
+Disallow: /achievements
 Disallow: /signin
 Disallow: /signup
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /auth/callback
 
-Sitemap: https://typeflow.app/sitemap.xml
+Sitemap: https://typeflow-speedtest.vercel.app/sitemap.xml

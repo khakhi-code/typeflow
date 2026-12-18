@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 
+const SITE_ORIGIN = 'https://typeflow-speedtest.vercel.app'
+
 function upsertMeta(attrName, attrValue, content) {
   let tag = document.querySelector(`meta[${attrName}="${attrValue}"]`)
   if (!tag) {
@@ -15,13 +17,17 @@ export function useSEO({ title, description, canonical, noindex = false }) {
     if (title) {
       document.title = title
       upsertMeta('property', 'og:title', title)
+      upsertMeta('name', 'twitter:title', title)
     }
     if (description) {
       upsertMeta('name', 'description', description)
       upsertMeta('property', 'og:description', description)
+      upsertMeta('name', 'twitter:description', description)
     }
 
-    const url = canonical || `${window.location.origin}${window.location.pathname}`
+    const url = canonical || `${SITE_ORIGIN}${window.location.pathname}`
+    upsertMeta('property', 'og:url', url)
+
     let link = document.querySelector('link[rel="canonical"]')
     if (!link) {
       link = document.createElement('link')

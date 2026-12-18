@@ -7,7 +7,7 @@ export default function WpmCalculator() {
   useSEO({
     title: 'WPM Calculator — Gross WPM, Net WPM & Accuracy | TYPEFLOW',
     description: 'Calculate your typing speed in Gross WPM, Net WPM, and accuracy percentage. Learn how words per minute are measured with clear formulas and examples.',
-    canonical: 'https://typeflow.app/wpm-calculator',
+    canonical: 'https://typeflow-speedtest.vercel.app/wpm-calculator',
   })
 
   const [wordsTyped, setWordsTyped] = useState('250')

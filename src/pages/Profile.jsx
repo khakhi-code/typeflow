@@ -11,7 +11,7 @@ import { averageAccuracy, averageWpm, bestWpm, calculateStreak, totalWords } fro
 import { formatDate } from '../utils/typingCalculations'
 
 export default function Profile() {
-  useSEO({ title: 'Your Profile — TYPEFLOW', description: 'Manage your TYPEFLOW profile, account security and personal typing statistics.' })
+  useSEO({ title: 'Your Profile — TYPEFLOW', description: 'Manage your TYPEFLOW profile, account security and personal typing statistics.', noindex: true })
   const { user, profile, updateProfile, updatePassword } = useAuth()
   const sessions = useStore((s) => s.sessions)
   const settings = useStore((s) => s.settings)

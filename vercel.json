@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|assets/).*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|google1eff51deeb10bec2\\.html|assets/).*)",
       "destination": "/index.html"
     }
   ],

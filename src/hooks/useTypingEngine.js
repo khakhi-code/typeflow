@@ -83,6 +83,21 @@ export function useTypingEngine({
     setState(next)
   }, [])
 
+  const pause = useCallback(() => {
+    const s = ref.current
+    if (s.status !== 'running') return
+    const elapsedMs = s.startTime ? Math.max(0, Date.now() - s.startTime) : s.elapsedMs
+    commit({ status: 'paused', elapsedMs })
+  }, [commit])
+
+  const resume = useCallback(() => {
+    const s = ref.current
+    if (s.status !== 'paused') return
+    // Shift the start time forward by the paused duration so the countdown,
+    // WPM history and final result continue as if the pause never happened.
+    commit({ status: 'running', startTime: Date.now() - (s.elapsedMs || 0) })
+  }, [commit])
+
   // Re-initialise when the configured text or explicit reset key changes.
   useEffect(() => {
     reset(text)
@@ -92,7 +107,9 @@ export function useTypingEngine({
     if (finished.current) return
     finished.current = true
     const s = ref.current
-    const elapsedMs = s.startTime ? Date.now() - s.startTime : s.elapsedMs
+    const elapsedMs = s.status === 'paused'
+      ? s.elapsedMs
+      : s.startTime ? Date.now() - s.startTime : s.elapsedMs
     const correct = s.typed.filter((t) => t.correct).length
     const total = s.typed.length
     const result = {
@@ -185,6 +202,16 @@ export function useTypingEngine({
       }
       if (s.status === 'finished') {
         tabHeld.current = false
+        return
+      }
+      if (s.status === 'paused') {
+        tabHeld.current = false
+        if (event.key.length === 1 || event.key === 'Backspace') {
+          event.preventDefault()
+          if (document.activeElement instanceof HTMLElement && document.activeElement.tagName === 'BUTTON') {
+            document.activeElement.blur()
+          }
+        }
         return
       }
       if (event.ctrlKey || event.metaKey || event.altKey) return
@@ -320,5 +347,5 @@ export function useTypingEngine({
     }
   }, [state, mode, timeLimit])
 
-  return { ...derived, reset, finish }
+  return { ...derived, reset, finish, pause, resume }
 }

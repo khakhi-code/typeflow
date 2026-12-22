@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { ArrowLeft, Keyboard, RotateCcw, Timer } from 'lucide-react'
+import { ArrowLeft, Keyboard, Pause as PauseIcon, Play, RotateCcw, Square, Timer } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useStore } from '../store/useStore'
 import { useTypingEngine } from '../hooks/useTypingEngine'
@@ -55,6 +55,8 @@ export default function TypingSession({
   const last = useMemo(() => engine.typed[engine.typed.length - 1] || null, [engine.typed])
   const activeChar = displayText[engine.index] || ''
   const finished = engine.status === 'finished'
+  const paused = engine.status === 'paused'
+  const idle = engine.status === 'idle'
   const unlimited = mode === 'unlimited'
   const width = { narrow: 720, medium: 960, wide: 1140, full: 1320 }[settings.areaWidth] || 960
 
@@ -90,7 +92,7 @@ export default function TypingSession({
                 {currentSource && <div className="mt-1 text-sm font-medium text-ink">{currentSource}</div>}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {mode === 'time' && (
                 <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-sm font-semibold text-ink" data-testid="session-timer">
                   <Timer size={15} className="text-gold" /> {engine.timeLeft.toString().padStart(2, '0')}s
@@ -106,11 +108,26 @@ export default function TypingSession({
                   <Timer size={15} className="text-gold" /> {engine.progress}% · {formatDuration(Math.floor(engine.elapsedMs / 1000))}
                 </div>
               )}
-              {unlimited && (
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => engine.finish()} title="Finish this test">
-                  Finish test
-                </button>
-              )}
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm !px-2 sm:px-3"
+                onClick={() => (paused ? engine.resume() : engine.pause())}
+                disabled={idle}
+                aria-label={paused ? 'Resume test' : 'Pause test'}
+                title={paused ? 'Resume test' : 'Pause test'}
+              >
+                {paused ? <Play size={14} fill="currentColor" /> : <PauseIcon size={14} />}
+                <span className="hidden sm:inline">{paused ? 'Resume' : 'Pause'}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => engine.finish()}
+                disabled={idle}
+                title="End test and see your result"
+              >
+                <Square size={13} fill="currentColor" /> End<span className="hidden sm:inline"> test</span>
+              </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => engine.reset()} title="Restart (Tab + Enter)">
                 <RotateCcw size={15} /> <span className="hidden sm:inline">Restart</span>
               </button>
@@ -129,13 +146,27 @@ export default function TypingSession({
             />
           </div>
 
-          <motion.div ref={passageRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card scroll-mt-24 px-4 py-6 sm:px-8 sm:py-8">
+          <motion.div ref={passageRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card relative scroll-mt-24 px-4 py-6 sm:px-8 sm:py-8">
             <TypingText
               text={displayText}
               typed={engine.typed}
               index={engine.index}
               settings={settings}
             />
+            {paused && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-bg/85 p-6 text-center backdrop-blur-sm" role="status" aria-live="polite">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-gold">
+                  <PauseIcon size={20} />
+                </span>
+                <div>
+                  <div className="text-base font-bold text-ink">Test paused</div>
+                  <p className="mt-1 text-xs text-muted">Timer stopped. Resume whenever you are ready.</p>
+                </div>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => engine.resume()}>
+                  <Play size={14} fill="currentColor" /> Resume test
+                </button>
+              </div>
+            )}
           </motion.div>
 
           {showKeyboard && (

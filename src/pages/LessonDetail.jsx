@@ -62,7 +62,10 @@ export default function LessonDetail() {
 
   const handleFinish = useCallback((result) => {
     saveSession(result, { mode: 'words', source: 'lesson', label: `Lesson ${lesson.id}: ${lesson.title}` })
-    const stars = starsFor(result, lesson)
+    // Ending a lesson early still shows the result, but stars require typing
+    // the whole passage so a few fast characters cannot unlock the next lesson.
+    const typedAll = result.totalChars >= (result.text?.length || 0)
+    const stars = typedAll ? starsFor(result, lesson) : 0
     setLastResult(result)
     setLastStars(stars)
     if (stars > 0) {
@@ -71,6 +74,11 @@ export default function LessonDetail() {
       push({
         title: `Congratulations! Lesson ${lesson.id} complete — ${stars} star${stars > 1 ? 's' : ''}!`,
         description: stars === 5 ? 'Outstanding! You are ready for the next lesson.' : 'Keep practising or move on to the next lesson.',
+      })
+    } else if (!typedAll) {
+      push({
+        title: 'Lesson ended early',
+        description: 'Finish the whole passage to earn stars and complete the lesson.',
       })
     }
   }, [saveSession, lesson, completeLesson, push])

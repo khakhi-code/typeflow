@@ -61,6 +61,7 @@ Sync is local-first: the typing engine never waits on the network. Changes are d
 ## 5. Blog
 
 - Posts live in `content/blog/*.md` and are rendered to static HTML at `/blog` and `/blog/<slug>` during `npm run build` (and served by `npm run dev`).
+- Blog pages include a dark/light toggle that stays in sync with the app theme through the shared `typeflow-store` preference.
 - Follow `BLOG_RULES.md` and track topics in `keywords.md`.
 - The public site URL, author name, and hire/contact link live in `src/config/site.js`.
 - `sitemap.xml` and `robots.txt` are generated at build time; do not edit them in `public/`.

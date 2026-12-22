@@ -1,4 +1,5 @@
 import { siteConfig } from '../../src/config/site.js'
+import { DEFAULT_SETTINGS, STORE_KEY, STORE_VERSION } from '../../src/config/settings.js'
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -33,6 +34,81 @@ const NAV_LINKS = [
   { href: '/blog', label: 'Blog', key: 'blog' },
 ]
 
+function themeToggle() {
+  return `<button type="button" class="icon-btn theme-toggle !h-8 !w-8" data-theme-toggle aria-label="Switch to light theme" title="Light theme">
+        <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>`
+}
+
+function themeScript() {
+  const key = jsonForScript(STORE_KEY)
+  const defaults = jsonForScript(DEFAULT_SETTINGS)
+  const version = jsonForScript(STORE_VERSION)
+  return `<script>
+    (function () {
+      var KEY = ${key};
+      var DEFAULTS = ${defaults};
+      var VERSION = ${version};
+      var root = document.documentElement;
+      function readTheme() {
+        try {
+          var raw = window.localStorage.getItem(KEY);
+          if (!raw) return 'dark';
+          var parsed = JSON.parse(raw);
+          var stored = parsed && parsed.state && parsed.state.settings && parsed.state.settings.theme;
+          return stored === 'light' || stored === 'dark' ? stored : 'dark';
+        } catch (error) {
+          return 'dark';
+        }
+      }
+      function applyTheme(theme) {
+        var isDark = theme !== 'light';
+        root.classList.toggle('dark', isDark);
+        root.style.colorScheme = isDark ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark ? '#101113' : '#F6F7F9');
+        var buttons = document.querySelectorAll('[data-theme-toggle]');
+        for (var i = 0; i < buttons.length; i += 1) {
+          buttons[i].setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+          buttons[i].setAttribute('title', isDark ? 'Light theme' : 'Dark theme');
+        }
+      }
+      function saveTheme(theme) {
+        try {
+          var raw = window.localStorage.getItem(KEY);
+          var parsed = raw ? JSON.parse(raw) : null;
+          if (!parsed || typeof parsed !== 'object') parsed = {};
+          if (!parsed.state || typeof parsed.state !== 'object') parsed.state = {};
+          var settings = parsed.state.settings && typeof parsed.state.settings === 'object' ? parsed.state.settings : {};
+          parsed.state.settings = Object.assign({}, DEFAULTS, settings, { theme: theme });
+          if (!parsed.version) parsed.version = VERSION;
+          window.localStorage.setItem(KEY, JSON.stringify(parsed));
+        } catch (error) {
+          // Ignore storage errors (private mode / quota) and keep the visual theme.
+        }
+      }
+      function sync() {
+        applyTheme(readTheme());
+      }
+      applyTheme(readTheme());
+      document.addEventListener('DOMContentLoaded', sync);
+      window.addEventListener('pageshow', sync);
+      window.addEventListener('storage', function (event) {
+        if (event.key === KEY) sync();
+      });
+      document.addEventListener('click', function (event) {
+        var target = event.target;
+        var button = target && target.closest ? target.closest('[data-theme-toggle]') : null;
+        if (!button) return;
+        var next = root.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        saveTheme(next);
+      });
+    })();
+  </script>`
+}
+
 function siteHeader({ active = 'blog' } = {}) {
   const links = NAV_LINKS.map((link) => {
     const isActive = link.key === active
@@ -43,7 +119,7 @@ function siteHeader({ active = 'blog' } = {}) {
 
   return `<header class="topbar">
   <div class="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3">
-    <a href="/" class="flex items-center gap-3 rounded-lg px-1 py-1 transition-opacity hover:opacity-90" aria-label="TYPEFLOW home">
+    <a href="/" class="flex items-center gap-2 rounded-lg px-1 py-1 transition-opacity hover:opacity-90 sm:gap-3" aria-label="TYPEFLOW home">
       <span class="brand-mark">T</span>
       <span class="leading-none">
         <span class="block text-[17px] font-extrabold tracking-tight text-ink">TYPE<span class="text-gold">FLOW</span></span>
@@ -51,9 +127,13 @@ function siteHeader({ active = 'blog' } = {}) {
       </span>
     </a>
     <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">${links}</nav>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <a href="/blog" class="btn btn-ghost btn-sm md:hidden"${active === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
-      <a href="/typing-test" class="btn btn-primary btn-sm">Start typing</a>
+      ${themeToggle()}
+      <a href="/typing-test" class="btn btn-primary btn-sm !px-2.5 sm:!px-3" aria-label="Start typing test" title="Start typing test">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span class="hidden sm:inline">Start typing</span>
+      </a>
     </div>
   </div>
 </header>`
@@ -160,6 +240,7 @@ function layout({
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    ${themeScript()}
     <link rel="stylesheet" href="${escapeHtml(cssHref)}" />
     ${schemaTags}
   </head>

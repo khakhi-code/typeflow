@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { DEFAULT_SETTINGS, STORE_KEY, STORE_VERSION } from '../config/settings'
+
+export { DEFAULT_SETTINGS }
 
 const safeStorage = {
   getItem: (name) => {
@@ -23,25 +26,6 @@ const safeStorage = {
       // Ignore
     }
   },
-}
-
-export const DEFAULT_SETTINGS = {
-  theme: 'dark',
-  fontSize: 24,
-  fontFamily: 'mono',
-  areaWidth: 'medium',
-  caretStyle: 'block',
-  correctColor: 'green',
-  soundEnabled: false,
-  keySounds: true,
-  countdownSounds: true,
-  showLiveWpm: true,
-  showLiveAccuracy: true,
-  defaultDuration: 30,
-  defaultMode: 'time',
-  restartShortcut: 'tabEnter',
-  smoothScrolling: true,
-  dailyGoalMinutes: 20,
 }
 
 export const useStore = create(
@@ -112,8 +96,8 @@ export const useStore = create(
         }),
     }),
     {
-      name: 'typeflow-store',
-      version: 1,
+      name: STORE_KEY,
+      version: STORE_VERSION,
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
         settings: s.settings,

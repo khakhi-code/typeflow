@@ -136,6 +136,11 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .icon-btn:hover { @apply bg-surface text-ink; }
 
+/* Static blog theme toggle: the inline head script syncs html.dark with the app store. */
+.theme-icon-moon { display: none; }
+:root:not(.dark) .theme-icon-sun { display: none; }
+:root:not(.dark) .theme-icon-moon { display: block; }
+
 .chip {
   @apply rounded-lg border px-3 py-1.5 text-xs font-medium text-muted;
   background: rgb(var(--surface-rgb));

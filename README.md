@@ -4,7 +4,8 @@ A premium typing practice platform built with React, Vite, Tailwind CSS, Framer 
 
 ## Features
 
-- Distraction-free typing test (time, words, quotes, paragraphs, numbers, punctuation, custom text)
+- Distraction-free typing test (time, unlimited, words, quotes, paragraphs, numbers, punctuation, custom text)
+- Static SEO blog at `/blog` with Markdown posts, generated `sitemap.xml` and `robots.txt`
 - Live WPM, raw WPM, accuracy, consistency and WPM-over-time results
 - Structured touch-typing lessons with visual keyboard and finger guide
 - Numbers, practice drills, custom text, statistics, achievements and settings
@@ -57,8 +58,15 @@ Tables (all private to the authenticated user via RLS `auth.uid() = user_id`):
 
 Sync is local-first: the typing engine never waits on the network. Changes are debounced and pushed to Supabase; on sign-in the cloud copy hydrates the local store, so progress follows the user across devices.
 
+## 5. Blog
+
+- Posts live in `content/blog/*.md` and are rendered to static HTML at `/blog` and `/blog/<slug>` during `npm run build` (and served by `npm run dev`).
+- Follow `BLOG_RULES.md` and track topics in `keywords.md`.
+- The public site URL, author name, and hire/contact link live in `src/config/site.js`.
+- `sitemap.xml` and `robots.txt` are generated at build time; do not edit them in `public/`.
+
 ## Notes
 
 - Passwords are handled entirely by Supabase Auth — never stored locally.
 - "Remember me" off drops the Supabase session on the next full page load.
-- SEO assets live in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
+- SEO assets live in `index.html` (root), the generated blog pages, and the generated `sitemap.xml` / `robots.txt`.

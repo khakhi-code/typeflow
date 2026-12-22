@@ -1,7 +1,7 @@
 import { NavLink, Link } from 'react-router-dom'
 import {
   BookOpen, Calculator, ChartNoAxesCombined, Compass, FileText, GraduationCap, Hash, Home, Keyboard,
-  Dumbbell, LogIn, LogOut, PanelLeftClose, Settings2, Trophy, UserPlus, UserRound, X, Zap,
+  Dumbbell, LogIn, LogOut, Newspaper, PanelLeftClose, Settings2, Trophy, UserPlus, UserRound, X, Zap,
 } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { useAuth } from '../context/AuthContext'
@@ -89,6 +89,10 @@ export default function Sidebar({ open, collapsed, onToggleCollapse, onClose }) 
               <span>{label}</span>
             </NavLink>
           ))}
+          <a href="/blog" onClick={onClose} className="nav-item">
+            <Newspaper size={18} strokeWidth={1.8} />
+            <span>Blog</span>
+          </a>
         </nav>
 
         <div className="border-t border-line p-4">

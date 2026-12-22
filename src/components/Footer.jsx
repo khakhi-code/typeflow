@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { siteConfig } from '../config/site'
 
 export default function Footer() {
   return (
@@ -29,6 +30,7 @@ export default function Footer() {
           <div className="space-y-2">
             <div className="font-semibold text-ink">Learn</div>
             <ul className="space-y-1.5 text-muted">
+              <li><a href="/blog" className="hover:text-gold">Blog</a></li>
               <li><Link to="/how-to-improve-typing-speed" className="hover:text-gold">How to Improve Speed</Link></li>
               <li><Link to="/touch-typing-guide" className="hover:text-gold">Touch Typing Guide</Link></li>
             </ul>
@@ -48,7 +50,9 @@ export default function Footer() {
 
       <div className="mx-auto mt-8 flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-line pt-5 text-[11px] text-muted">
         <span>&copy; {new Date().getFullYear()} TYPEFLOW. All rights reserved.</span>
-        <span>Built for distraction-free typing practice.</span>
+        <a href={siteConfig.contactUrl} className="font-medium transition-colors hover:text-gold" rel="noopener noreferrer">
+          Built by {siteConfig.author}, hire me for web development
+        </a>
       </div>
     </footer>
   )

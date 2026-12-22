@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Flame, LogIn, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Play, UserPlus } from 'lucide-react'
+import { Flame, LogIn, LogOut, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, Play, UserPlus } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { useAuth } from '../context/AuthContext'
 import { calculateStreak } from '../utils/stats'
@@ -60,6 +60,10 @@ export default function Topbar({ onMenu, sidebarCollapsed, onToggleSidebar }) {
         <div className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-muted sm:flex">
           <Flame size={15} className="text-gold" /> <span className="text-ink">{streak}</span> day streak
         </div>
+        <a href="/blog" className="btn btn-ghost btn-sm gap-1.5 px-2 sm:w-9 sm:px-0 lg:w-auto lg:px-3" aria-label="Blog" title="Read the TypeFlow blog">
+          <Newspaper size={15} />
+          <span className="sm:hidden lg:inline">Blog</span>
+        </a>
         <ThemeToggle />
         {user ? (
           <>

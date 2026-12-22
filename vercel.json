@@ -1,7 +1,15 @@
 {
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|google1eff51deeb10bec2\\.html|assets/).*)",
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/:slug.html"
+    },
+    {
+      "source": "/((?!robots\\.txt|sitemap\\.xml|google1eff51deeb10bec2\\.html|assets/|blog\\.html$|blog/).*)",
       "destination": "/index.html"
     }
   ],

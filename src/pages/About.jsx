@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { BookOpen, Keyboard, ShieldCheck, Sparkles } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
+import { siteConfig } from '../config/site'
 
 export default function About() {
   useSEO({
     title: 'About Us — TYPEFLOW',
     description: 'Learn what TYPEFLOW is, why it was built, and how our free typing platform helps learners practice speed, accuracy, and touch typing.',
-    canonical: 'https://typeflow-speedtest.vercel.app/about',
+    canonical: `${siteConfig.url}/about`,
   })
 
   return (

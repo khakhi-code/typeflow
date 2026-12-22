@@ -3,6 +3,7 @@ import { ArrowRight, GraduationCap } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
 import YouTubeEmbed from '../components/YouTubeEmbed'
 import { TUTORIAL_VIDEOS } from '../data/videos'
+import { siteConfig } from '../config/site'
 
 const FINGER_MAP = [
   { finger: 'Left Pinky', keys: 'Q, A, Z, 1, Tab, Caps, Left Shift' },
@@ -20,7 +21,7 @@ export default function TouchTypingGuide() {
   useSEO({
     title: 'Complete Touch Typing Guide for Beginners | TYPEFLOW',
     description: 'Master touch typing from scratch: home row positioning, finger-to-key mapping, posture, spacebar usage, and a beginner practice schedule.',
-    canonical: 'https://typeflow-speedtest.vercel.app/touch-typing-guide',
+    canonical: `${siteConfig.url}/touch-typing-guide`,
   })
 
   return (

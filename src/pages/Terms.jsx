@@ -1,10 +1,11 @@
 import { useSEO } from '../hooks/useSEO'
+import { siteConfig } from '../config/site'
 
 export default function Terms() {
   useSEO({
     title: 'Terms of Service — TYPEFLOW',
     description: 'Draft Terms of Service for using TYPEFLOW typing tests, lessons, and optional accounts.',
-    canonical: 'https://typeflow-speedtest.vercel.app/terms',
+    canonical: `${siteConfig.url}/terms`,
   })
 
   return (

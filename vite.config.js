@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { blogPlugin } from './scripts/blog/index.mjs'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), blogPlugin()],
   server: { port: 5173 },
   build: {
     rollupOptions: {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
+import { siteConfig } from '../config/site'
 
-const SITE_ORIGIN = 'https://typeflow-speedtest.vercel.app'
+const SITE_ORIGIN = siteConfig.url.replace(/\/+$/, '')
 
 function upsertMeta(attrName, attrValue, content) {
   let tag = document.querySelector(`meta[${attrName}="${attrValue}"]`)

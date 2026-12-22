@@ -302,3 +302,29 @@ kbd.key-chip { @apply min-w-8 px-2 py-1 text-xs; }
   .hero-metric { @apply min-w-[100px] px-3 py-3; }
   .stat-value { @apply text-xl; }
 }
+
+/* ---------- Blog (static pages) ---------- */
+.blog-prose { @apply text-[15px] leading-7 text-muted; }
+.blog-prose > :first-child { margin-top: 0; }
+.blog-prose > :last-child { margin-bottom: 0; }
+.blog-prose p { @apply my-4; }
+.blog-prose h2 { @apply mb-3 mt-9 text-xl font-bold tracking-tight text-ink sm:text-2xl; }
+.blog-prose h3 { @apply mb-2 mt-7 text-base font-bold text-ink sm:text-lg; }
+.blog-prose h4 { @apply mb-2 mt-6 text-sm font-semibold text-ink; }
+.blog-prose a { color: rgb(var(--gold-rgb)); text-decoration: underline; text-underline-offset: 3px; }
+.blog-prose a:hover { text-decoration-thickness: 2px; }
+.blog-prose strong { @apply font-semibold text-ink; }
+.blog-prose ul { @apply my-4 list-disc space-y-2 pl-5; }
+.blog-prose ol { @apply my-4 list-decimal space-y-2 pl-5; }
+.blog-prose li > p { @apply my-1; }
+.blog-prose blockquote { @apply my-5 rounded-r-xl border-l-2 border-gold bg-gold/5 px-4 py-3 text-sm text-muted; }
+.blog-prose code { @apply rounded bg-elevated px-1.5 py-0.5 font-mono text-[0.85em] text-ink; }
+.blog-prose pre { @apply my-5 overflow-x-auto rounded-xl border border-line bg-elevated p-4; }
+.blog-prose pre code { @apply bg-transparent p-0 text-xs; }
+.blog-prose hr { @apply my-8 border-line; }
+.blog-table-wrap { @apply my-5 overflow-x-auto rounded-xl border border-line; }
+.blog-prose table { @apply w-full border-collapse text-left text-sm; }
+.blog-prose thead { background: rgb(var(--surface-rgb) / 0.7); }
+.blog-prose th { @apply whitespace-nowrap px-4 py-3 text-xs font-semibold text-ink; }
+.blog-prose td { @apply border-t border-line px-4 py-3 align-top text-muted; }
+.blog-prose tbody tr:nth-child(even) { background: rgb(var(--surface-rgb) / 0.35); }

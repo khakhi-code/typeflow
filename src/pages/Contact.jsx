@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, Mail, Send } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
 import { supabase } from '../lib/supabase'
+import { siteConfig } from '../config/site'
 
 export default function Contact() {
   useSEO({
     title: 'Contact Us — TYPEFLOW',
     description: 'Contact the TYPEFLOW team with questions, feedback, or support requests.',
-    canonical: 'https://typeflow-speedtest.vercel.app/contact',
+    canonical: `${siteConfig.url}/contact`,
   })
 
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', company: '' })

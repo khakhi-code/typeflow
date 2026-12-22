@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, CheckCircle2, Keyboard } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
+import { siteConfig } from '../config/site'
 
 const FAQS = [
   {
@@ -25,7 +26,7 @@ export default function HowToImproveTypingSpeed() {
   useSEO({
     title: 'How to Improve Typing Speed — Practical Guide | TYPEFLOW',
     description: 'Learn how to type faster and more accurately with touch typing, proper finger placement, daily practice habits, and mistake-reduction strategies.',
-    canonical: 'https://typeflow-speedtest.vercel.app/how-to-improve-typing-speed',
+    canonical: `${siteConfig.url}/how-to-improve-typing-speed`,
   })
 
   return (

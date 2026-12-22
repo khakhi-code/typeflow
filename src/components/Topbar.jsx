@@ -6,7 +6,9 @@ import { calculateStreak } from '../utils/stats'
 import ThemeToggle from './ThemeToggle'
 
 const TITLES = {
-  '/': ['Dashboard', 'Your typing journey at a glance'],
+  // The home page already has a dashboard icon in the sidebar, so keep the
+  // topbar clean there.
+  '/': ['', ''],
   '/typing-test': ['Typing Test', 'Measure your speed and accuracy'],
   '/practice': ['Practice', 'Targeted drills for every skill'],
   '/lessons': ['Lessons', 'A structured path from first key to mastery'],
@@ -51,10 +53,12 @@ export default function Topbar({ onMenu, sidebarCollapsed, onToggleSidebar }) {
             <PanelLeftOpen size={18} />
           </button>
         )}
-        <div className="min-w-0">
-          <h1 className="truncate text-[15px] font-semibold capitalize text-ink">{title}</h1>
-          <p className="hidden truncate text-xs text-muted sm:block">{subtitle}</p>
-        </div>
+        {title && (
+          <div className="min-w-0">
+            <h1 className="truncate text-[15px] font-semibold capitalize text-ink">{title}</h1>
+            {subtitle && <p className="hidden truncate text-xs text-muted sm:block">{subtitle}</p>}
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
         <div className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-muted sm:flex">

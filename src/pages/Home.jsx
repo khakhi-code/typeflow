@@ -61,6 +61,7 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-7">
+      <h1 className="sr-only">TYPEFLOW — free typing speed test and practice</h1>
       {/* Hero */}
       <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="hero-panel">
         <div className="hero-glow" />

@@ -65,8 +65,41 @@ export function generateWords(category = 'common', count = 50) {
   }
 }
 
-export function generateQuoteText() {
-  return pick(QUOTES)
+export function generateQuoteText(excludeText = '') {
+  const pool = excludeText ? QUOTES.filter((quote) => quote.text !== excludeText) : QUOTES
+  return pick(pool.length ? pool : QUOTES)
+}
+
+function countWords(text) {
+  return String(text).trim().split(/\s+/).filter(Boolean).length
+}
+
+function buildQuoteSequence({ minWords = 0, minQuotes = 1 } = {}) {
+  const quotes = []
+  let words = 0
+  let previous = ''
+
+  while (quotes.length < minQuotes || words < minWords) {
+    const quote = generateQuoteText(previous)
+    quotes.push(quote)
+    words += countWords(quote.text)
+    previous = quote.text
+  }
+
+  let cursor = 0
+  const segments = quotes.map((quote, index) => {
+    if (index > 0) cursor += 1
+    const segment = { start: cursor, source: quote.author }
+    cursor += quote.text.length
+    return segment
+  })
+
+  return {
+    text: quotes.map((quote) => quote.text).join(' '),
+    source: quotes[0]?.author || '',
+    segments,
+    quotes,
+  }
 }
 
 export function generateParagraphText() {
@@ -92,8 +125,13 @@ export function buildTestText(config = {}) {
     return generateNumbers({ difficulty: numbersDifficulty, kind: numberKind, count: Math.max(wordCount, 20) })
   }
   if (source === 'quote') {
-    const q = generateQuoteText()
-    return { text: q.text, source: q.author }
+    // Quote tests chain quotes in one session. Words mode builds enough quotes
+    // up front to reach the selected word count (at least two quotes); timed
+    // and unlimited modes start with one quote and append the next on the fly.
+    if (mode === 'words') {
+      return buildQuoteSequence({ minWords: Math.max(1, Number(wordCount) || 25), minQuotes: 2 })
+    }
+    return buildQuoteSequence({ minQuotes: 1 })
   }
   if (source === 'paragraph') {
     const p = generateParagraphText()
@@ -114,9 +152,13 @@ export function buildTestText(config = {}) {
 }
 
 export function buildMoreText(config = {}) {
-  const { source = 'words', category = 'common', punctuation = false, numbers = false } = config
+  const { source = 'words', category = 'common', punctuation = false, numbers = false, excludeQuote = '' } = config
   if (source === 'numbers') {
     return generateNumbers({ difficulty: config.numbersDifficulty || 'medium', kind: config.numberKind || 'individual', count: 30 })
+  }
+  if (source === 'quote') {
+    const quote = generateQuoteText(excludeQuote)
+    return { text: quote.text, source: quote.author }
   }
   let text = generateWords(category, 60)
   if (numbers || punctuation) {

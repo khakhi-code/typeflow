@@ -4,10 +4,22 @@ import {
 } from '../utils/typingCalculations'
 import { playCountdownSound, playErrorSound, playFinishSound, playKeySound } from '../utils/sound'
 
-function freshState(text) {
+function normalizeSegments(source, segments) {
+  if (Array.isArray(segments) && segments.length) {
+    return segments
+      .filter((segment) => segment && Number.isFinite(segment.start) && typeof segment.source === 'string')
+      .map((segment) => ({ start: segment.start, source: segment.source }))
+      .sort((a, b) => a.start - b.start)
+  }
+  return source ? [{ start: 0, source }] : []
+}
+
+function freshState(text, source = '', segments = null) {
   return {
     status: 'idle',
     text: typeof text === 'string' ? text : '',
+    source: typeof source === 'string' ? source : '',
+    segments: normalizeSegments(source, segments),
     typed: [],
     index: 0,
     startTime: 0,
@@ -25,6 +37,8 @@ function freshState(text) {
  */
 export function useTypingEngine({
   text = '',
+  source = '',
+  segments = null,
   mode = 'time',
   timeLimit = 30,
   getMoreText,
@@ -36,14 +50,16 @@ export function useTypingEngine({
   restartShortcut = 'tabEnter',
   resetKey = 0,
 } = {}) {
-  const [state, setState] = useState(() => freshState(text))
+  const [state, setState] = useState(() => freshState(text, source, segments))
   const ref = useRef(state)
+  const initialRef = useRef({ text, source, segments })
   const tabHeld = useRef(false)
   const finished = useRef(false)
   const onFinishRef = useRef(onFinish)
   const getMoreRef = useRef(getMoreText)
   const optionsRef = useRef({ mode, timeLimit, soundEnabled, keySounds, countdownSounds, restartShortcut })
 
+  initialRef.current = { text, source, segments }
   onFinishRef.current = onFinish
   getMoreRef.current = getMoreText
   optionsRef.current = { mode, timeLimit, soundEnabled, keySounds, countdownSounds, restartShortcut }
@@ -58,8 +74,9 @@ export function useTypingEngine({
   }, [])
 
   const reset = useCallback((newText) => {
-    const fallback = typeof ref.current.text === 'string' ? ref.current.text : ''
-    const next = freshState(typeof newText === 'string' ? newText : fallback)
+    const initial = initialRef.current
+    const fallback = typeof initial.text === 'string' ? initial.text : ''
+    const next = freshState(typeof newText === 'string' ? newText : fallback, initial.source, initial.segments)
     finished.current = false
     tabHeld.current = false
     ref.current = next
@@ -195,11 +212,25 @@ export function useTypingEngine({
       }
 
       let text = typeof s.text === 'string' ? s.text : ''
-      // Timed and unlimited tests keep generating words so the runner never
-      // runs out of text.
+      let segments = Array.isArray(s.segments) ? s.segments : []
+      // Timed and unlimited tests keep generating content so the runner never
+      // runs out of text. Generators may return a plain string or a segment
+      // object such as { text, source } (used to chain quotes and their authors).
       if ((opts.mode === 'time' || opts.mode === 'unlimited') && s.index >= text.length - 12 && getMoreRef.current) {
         const more = getMoreRef.current()
-        if (typeof more === 'string' && more) text = `${text} ${more}`
+        let moreText = ''
+        let moreSource = ''
+        if (typeof more === 'string') {
+          moreText = more
+        } else if (more && typeof more === 'object') {
+          moreText = typeof more.text === 'string' ? more.text : ''
+          moreSource = typeof more.source === 'string' ? more.source : ''
+        }
+        if (moreText) {
+          const start = text.length + 1
+          text = `${text} ${moreText}`
+          if (moreSource) segments = [...segments, { start, source: moreSource }]
+        }
       }
 
       const expected = text[s.index]
@@ -210,7 +241,7 @@ export function useTypingEngine({
       if (opts.soundEnabled && opts.keySounds) playKeySound(correct)
       if (opts.soundEnabled && !correct) playErrorSound()
 
-      const patch = { text, typed, index }
+      const patch = { text, typed, index, segments }
       if (s.status === 'idle') {
         patch.status = 'running'
         patch.startTime = Date.now()
@@ -258,6 +289,17 @@ export function useTypingEngine({
     const progress = mode === 'time' && timeLimit > 0
       ? Math.min(100, Math.round((elapsedMs / (timeLimit * 1000)) * 100))
       : currentText.length ? Math.min(100, Math.round((s.index / currentText.length) * 100)) : 0
+
+    const segments = Array.isArray(s.segments) ? s.segments : []
+    let currentSource = typeof s.source === 'string' ? s.source : ''
+    if (segments.length) {
+      currentSource = segments[0].source
+      for (const segment of segments) {
+        if (segment.start <= s.index) currentSource = segment.source
+        else break
+      }
+    }
+
     return {
       wpm: s.status === 'idle' ? 0 : calculateWpm(correct, elapsedMs),
       rawWpm: s.status === 'idle' ? 0 : calculateRawWpm(total, elapsedMs),
@@ -272,6 +314,7 @@ export function useTypingEngine({
       index: s.index,
       typed: s.typed,
       text: currentText,
+      source: currentSource,
       wpmHistory: s.wpmHistory,
       elapsedMs,
     }

@@ -30,9 +30,12 @@ export default function TypingSession({
   const setLiveWpm = useStore((s) => s.setLiveWpm)
   const plainText = typeof text === 'string' ? text : text?.text || ''
   const source = typeof text === 'string' ? sourceLabel : text?.source || sourceLabel
+  const segments = typeof text === 'object' && Array.isArray(text?.segments) ? text.segments : undefined
 
   const engine = useTypingEngine({
     text: plainText,
+    source,
+    segments,
     mode,
     timeLimit,
     getMoreText,
@@ -45,8 +48,12 @@ export default function TypingSession({
     resetKey,
   })
 
+  // The engine may extend the text while a timed/unlimited test is running
+  // (for example, the next quote in a quote test), so render the live text.
+  const displayText = engine.text && engine.text.startsWith(plainText) ? engine.text : plainText
+  const currentSource = engine.source || source
   const last = useMemo(() => engine.typed[engine.typed.length - 1] || null, [engine.typed])
-  const activeChar = plainText[engine.index] || ''
+  const activeChar = displayText[engine.index] || ''
   const finished = engine.status === 'finished'
   const unlimited = mode === 'unlimited'
   const width = { narrow: 720, medium: 960, wide: 1140, full: 1320 }[settings.areaWidth] || 960
@@ -80,7 +87,7 @@ export default function TypingSession({
               )}
               <div>
                 <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label}</div>
-                {source && <div className="mt-1 text-sm font-medium text-ink">{source}</div>}
+                {currentSource && <div className="mt-1 text-sm font-medium text-ink">{currentSource}</div>}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -124,7 +131,7 @@ export default function TypingSession({
 
           <motion.div ref={passageRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card scroll-mt-24 px-4 py-6 sm:px-8 sm:py-8">
             <TypingText
-              text={plainText}
+              text={displayText}
               typed={engine.typed}
               index={engine.index}
               settings={settings}

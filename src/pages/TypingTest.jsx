@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, RotateCcw, Settings2, SlidersHorizontal } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { useSEO } from '../hooks/useSEO'
@@ -75,7 +75,22 @@ export default function TypingTest() {
   }, [effective])
 
   const text = useMemo(() => buildTestText(resolved), [resolved])
-  const getMore = useCallback(() => buildMoreText(resolved), [resolved])
+  const lastQuoteRef = useRef('')
+
+  useEffect(() => {
+    if (resolved.source !== 'quote' || !text || typeof text !== 'object') return
+    const quotes = Array.isArray(text.quotes) ? text.quotes : []
+    lastQuoteRef.current = quotes.length ? quotes[quotes.length - 1].text : text.text || ''
+  }, [text, resolved.source])
+
+  const getMore = useCallback(() => {
+    if (resolved.source === 'quote') {
+      const next = buildMoreText({ ...resolved, excludeQuote: lastQuoteRef.current })
+      if (next && typeof next === 'object' && typeof next.text === 'string') lastQuoteRef.current = next.text
+      return next
+    }
+    return buildMoreText(resolved)
+  }, [resolved])
   const label = resolved.source === 'numbers' ? 'Numbers Test' : resolved.source === 'quote' ? 'Quote Test' : resolved.source === 'paragraph' ? 'Paragraph Test' : 'Typing Test'
 
   const handleFinish = useCallback((result) => {

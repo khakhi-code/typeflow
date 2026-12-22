@@ -4,5 +4,5 @@ export const siteConfig = {
   name: 'TYPEFLOW',
   url: 'https://typeflow-speedtest.vercel.app',
   author: 'Muhammad Haseeb Saleem',
-  contactUrl: 'mailto:haseeb6050589@gmail.com',
+  contactUrl: 'https://typeflow-speedtest.vercel.app/contact',
 }
